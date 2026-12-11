@@ -68,10 +68,13 @@ jobs:
           LOOKOUTAUTO_KEY_PASSWORD: ${{ secrets.LOOKOUTAUTO_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
+          # Release (minified with R8) always builds, so a shrinking problem shows up
+          # before signing is set up. Without the key it's unsigned; only the signed
+          # .aab goes to Play.
           if [ -n "$LOOKOUTAUTO_KEYSTORE_PATH" ]; then
             ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease
           else
-            ./gradlew --no-daemon assembleDebug
+            ./gradlew --no-daemon assembleDebug assembleRelease
           fi
 
       - uses: actions/upload-artifact@v6
