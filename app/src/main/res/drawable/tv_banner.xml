@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android TV home-screen banner (320x180). The eye icon plus "LOOKOUT" drawn as strokes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#0F1412" android:pathData="M0,0h320v180h-320z" />
+
+    <group android:translateX="14" android:translateY="54" android:scaleX="1.5" android:scaleY="1.5">
+        <path android:fillColor="#13502F"
+            android:pathData="M10,2h28a8,8 0 0 1 8,8v28a8,8 0 0 1 -8,8h-28a8,8 0 0 1 -8,-8v-28a8,8 0 0 1 8,-8z" />
+        <path android:fillColor="#9BE3B5"
+            android:pathData="M24,14C15,14 9,24 9,24s6,10 15,10 15,-10 15,-10 -6,-10 -15,-10z" />
+        <path android:fillColor="#13502F"
+            android:pathData="M24,24m-5,0a5,5 0 1,1 10,0a5,5 0 1,1 -10,0" />
+    </group>
+
+    <!-- L O O K O U T -->
+    <group android:translateX="-6">
+    <path android:strokeColor="#DDE4DF" android:strokeWidth="6"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M112,70V110H132M142,90a11,20,0,1,0,22,0a11,20,0,1,0,-22,0M172,90a11,20,0,1,0,22,0a11,20,0,1,0,-22,0M202,70V110M224,70L202,94M209,86L225,110M232,90a11,20,0,1,0,22,0a11,20,0,1,0,-22,0M262,70V99a11,11,0,0,0,22,0V70M292,70H314M303,70V110" />
+    </group>
+</vector>

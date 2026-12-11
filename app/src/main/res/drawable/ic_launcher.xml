@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple placeholder icon: an eye in a rounded square. Replace via Image Asset Studio. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#13502F"
+        android:pathData="M10,2h28a8,8 0 0 1 8,8v28a8,8 0 0 1 -8,8h-28a8,8 0 0 1 -8,-8v-28a8,8 0 0 1 8,-8z" />
+    <path android:fillColor="#9BE3B5"
+        android:pathData="M24,14C15,14 9,24 9,24s6,10 15,10 15,-10 15,-10 -6,-10 -15,-10z" />
+    <path android:fillColor="#13502F"
+        android:pathData="M24,24m-5,0a5,5 0 1,1 10,0a5,5 0 1,1 -10,0" />
+</vector>

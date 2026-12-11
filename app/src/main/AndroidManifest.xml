@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Android Automotive OS only (cars with Google built-in). -->
+    <uses-feature
+        android:name="android.hardware.type.automotive"
+        android:required="true" />
+    <!-- Hardware a head unit may not report; none of it is needed. -->
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Deliberately NO BIND_VPN_SERVICE / VpnService: Tailscale runs in userspace inside the app. -->
+
+    <!--
+      appCategory="video": a parked-only app. The car blocks MainActivity while driving
+      (it isn't distraction-optimized), and AppRoot drops every screen while the activity
+      is stopped, so nothing keeps playing behind the driving lock.
+    -->
+    <application
+        android:name=".LookoutApp"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:appCategory="video"
+        android:icon="@drawable/ic_launcher"
+        android:label="Lookout"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Lookout">
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|density|uiMode"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
