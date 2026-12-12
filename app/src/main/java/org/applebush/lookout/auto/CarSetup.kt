@@ -12,7 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -22,6 +23,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -108,64 +110,95 @@ fun CarSetupScreen() {
         }
     }
 
-    Column(
-        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(32.dp),
-    ) {
-        Text("Lookout", style = MaterialTheme.typography.displaySmall)
-        Text(
-            "Connect this car to your tailnet. Do this while parked, with your phone.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(24.dp))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-            Column(Modifier.weight(1f)) {
-                OutlinedTextField(
-                    name, { name = it }, label = { Text("Car name on the tailnet") },
-                    supportingText = { Text("For example lookout-blazer or lookout-equinox") },
-                    singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth(),
+    // Surface: gives the text its light-on-dark colour (without it, untinted text is black).
+    // safeDrawingPadding + wide side margins keep everything off the screen's curved edges.
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        val url = link
+        if (url != null) {
+            QrPanel(url, status) { job?.cancel(); job = null; link = null; status = "Cancelled." }
+        } else {
+            Column(
+                Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 64.dp, vertical = 24.dp),
+            ) {
+                Text("Lookout", style = MaterialTheme.typography.headlineLarge)
+                Text(
+                    "Connect this car to your tailnet. Do this while parked, with your phone.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedTextField(
-                    frigate, { frigate = it }, label = { Text("Frigate server's Tailscale address") },
-                    supportingText = { Text("The 100.x address your phones use") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                    singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(12.dp))
-                Button(onClick = { connect("") }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                    Text("Connect with phone")
-                }
-                Spacer(Modifier.height(16.dp))
-                HorizontalDivider()
-                Spacer(Modifier.height(16.dp))
-                OutlinedTextField(
-                    key, { key = it }, label = { Text("Or paste an auth key (tskey-auth-…)") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedButton(
-                    onClick = { connect(key) },
-                    enabled = !busy && key.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                ) { Text("Connect with key") }
-                if (busy) {
-                    OutlinedButton(onClick = { job?.cancel(); job = null; link = null; status = "Cancelled." },
-                        modifier = Modifier.fillMaxWidth()) { Text("Cancel") }
-                }
-                Spacer(Modifier.height(16.dp))
-                Text(status, style = MaterialTheme.typography.bodyLarge)
-            }
-            link?.let { url ->
-                Column(Modifier.width(360.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val qr = remember(url) { qrBitmap(url, 720) }
-                    Image(
-                        qr.asImageBitmap(), "Tailscale sign-in QR code",
-                        Modifier.size(340.dp).background(Color.White).padding(8.dp),
+                Spacer(Modifier.height(20.dp))
+                Column(Modifier.widthIn(max = 720.dp)) {
+                    OutlinedTextField(
+                        name, { name = it }, label = { Text("Car name on the tailnet") },
+                        supportingText = { Text("For example lookout-blazer or lookout-equinox") },
+                        singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        frigate, { frigate = it }, label = { Text("Frigate server's Tailscale address") },
+                        supportingText = { Text("The 100.x address your phones use") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Button(onClick = { connect("") }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                        Text("Connect with phone")
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    HorizontalDivider()
+                    Spacer(Modifier.height(16.dp))
+                    OutlinedTextField(
+                        key, { key = it }, label = { Text("Or paste an auth key (tskey-auth-…)") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true, enabled = !busy, modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(8.dp))
-                    Text(url, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                    OutlinedButton(
+                        onClick = { connect(key) },
+                        enabled = !busy && key.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                    ) { Text("Connect with key") }
+                    if (busy) {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = { job?.cancel(); job = null; status = "Cancelled." },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Cancel") }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Text(status, style = MaterialTheme.typography.bodyLarge)
                 }
             }
+        }
+    }
+}
+
+/** Phone sign-in: the QR code on its own, centred, well clear of the screen's edges. */
+@Composable
+private fun QrPanel(url: String, status: String, onCancel: () -> Unit) {
+    Row(
+        Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 64.dp, vertical = 24.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val qr = remember(url) { qrBitmap(url, 720) }
+        Image(
+            qr.asImageBitmap(), "Tailscale sign-in QR code",
+            Modifier.size(320.dp).background(Color.White).padding(12.dp),
+        )
+        Spacer(Modifier.width(48.dp))
+        Column(Modifier.widthIn(max = 520.dp)) {
+            Text("Scan with your phone", style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.height(12.dp))
+            Text(status, style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "Or open this link on your phone:",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(url, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
+            Spacer(Modifier.height(24.dp))
+            OutlinedButton(onClick = onCancel) { Text("Cancel") }
         }
     }
 }
