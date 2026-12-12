@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -113,7 +115,7 @@ fun CamerasScreen(
                     TitleBlock(title = "Cameras", subtitle = baseUrl)
                 },
                 actions = {
-                    IconButton(onClick = { scope.launch { repo.setGridLayout(!twoColumns) } }) {
+                    if (!CAR_APP) IconButton(onClick = { scope.launch { repo.setGridLayout(!twoColumns) } }) {
                         Icon(if (twoColumns) Icons.Outlined.ViewAgenda else Icons.Outlined.GridView, "Layout")
                     }
                     if (!CAR_APP) IconButton(onClick = onAlerts) { Icon(Icons.Outlined.NotificationsActive, "Alerts") }
@@ -123,14 +125,19 @@ fun CamerasScreen(
         },
     ) { pad ->
         val cams = stats.data?.cameras
+        // Car: pick the column count that fits every camera on screen at once (no scrolling).
+        BoxWithConstraints(Modifier.fillMaxSize().padding(pad)) {
+        val tiles = (cams?.size ?: 0) + (viewOnly.data?.size ?: 0)
+        val columns = if (CAR_APP) carColumns(tiles, maxWidth, maxHeight) else if (twoColumns) 2 else 1
+        val compact = columns >= 2
         LazyVerticalGrid(
-            columns = GridCells.Fixed(if (twoColumns) 2 else 1),
-            modifier = Modifier.fillMaxSize().padding(pad),
+            columns = GridCells.Fixed(columns),
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val awayData = away.data
-            if (!dismissed && awayData != null && awayData.second.isNotEmpty()) {
+            if (!CAR_APP && !dismissed && awayData != null && awayData.second.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     val items = awayData.second
                     val alerts = items.count { it.severity == "alert" }
@@ -154,14 +161,14 @@ fun CamerasScreen(
             } else {
                 items(cams.entries.toList(), key = { it.key }) { (name, cs) ->
                     Box(
-                        Modifier.padding(horizontal = if (twoColumns) 0.dp else 16.dp)
-                            .then(if (twoColumns) Modifier.padding(horizontal = 4.dp) else Modifier)
+                        Modifier.padding(horizontal = if (compact) 0.dp else 16.dp)
+                            .then(if (compact) Modifier.padding(horizontal = 4.dp) else Modifier)
                             .clip(RoundedCornerShape(24.dp))
                             .clickable { onOpenCamera(name) },
                     ) {
                         if (cs.online) {
                             CameraFrame(
-                                repo, name, height = if (twoColumns) 240 else 360, intervalMs = 10_000,
+                                repo, name, height = if (compact) 240 else 360, intervalMs = 10_000,
                                 modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
                             )
                         } else {
@@ -187,7 +194,7 @@ fun CamerasScreen(
                             Spacer(Modifier.width(10.dp))
                             Text(
                                 name.prettyName(),
-                                style = if (twoColumns) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
+                                style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.SemiBold, color = Color.White,
                             )
                             if (now != null) {
@@ -204,13 +211,13 @@ fun CamerasScreen(
                 }
                 items(viewOnly.data.orEmpty(), key = { "vo-$it" }) { name ->
                     Box(
-                        Modifier.padding(horizontal = if (twoColumns) 4.dp else 16.dp)
+                        Modifier.padding(horizontal = if (compact) 4.dp else 16.dp)
                             .clip(RoundedCornerShape(24.dp))
                             .clickable { onOpenCamera(name) },
                     ) {
                         if (name in powered) {
                             CameraFrame(
-                                repo, name, height = if (twoColumns) 240 else 360, intervalMs = 15_000,
+                                repo, name, height = if (compact) 240 else 360, intervalMs = 15_000,
                                 modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
                             )
                         } else {
@@ -239,7 +246,7 @@ fun CamerasScreen(
                         ) {
                             Text(
                                 name.prettyName(),
-                                style = if (twoColumns) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
+                                style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.SemiBold, color = Color.White,
                             )
                             Spacer(Modifier.width(10.dp))
@@ -249,9 +256,10 @@ fun CamerasScreen(
                     }
                 }
                 items(reolink, key = { "rl-$it" }) { name ->
-                    ReolinkTile(name, compact = twoColumns, modifier = Modifier.padding(horizontal = if (twoColumns) 4.dp else 16.dp))
+                    ReolinkTile(name, compact = compact, modifier = Modifier.padding(horizontal = if (compact) 4.dp else 16.dp))
                 }
             }
+        }
         }
     }
 }
@@ -313,4 +321,16 @@ fun LiveScreen(
             }
         }
     }
+}
+
+/** Car: fewest columns (biggest tiles) that fit [n] 16:9 camera tiles in [w] × [h] without scrolling. */
+private fun carColumns(n: Int, w: Dp, h: Dp, gap: Dp = 12.dp): Int {
+    if (n <= 1) return 1
+    for (c in 1..6) {
+        val rows = (n + c - 1) / c
+        val tileW = (w - gap * (c - 1)) / c
+        val tileH = tileW * (9f / 16f)
+        if (tileH * rows + gap * (rows - 1) <= h) return c
+    }
+    return 6 // still too many: smallest tiles, and the grid scrolls
 }

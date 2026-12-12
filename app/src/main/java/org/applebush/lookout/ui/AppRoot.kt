@@ -42,6 +42,7 @@ import org.applebush.lookout.data.prettyName
 import org.applebush.lookout.isTv
 import org.applebush.lookout.auto.CAR_APP
 import org.applebush.lookout.auto.CarSetupScreen
+import org.applebush.lookout.auto.CAR_EDGE_INSET
 import org.applebush.lookout.auto.Tunnel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -190,7 +191,9 @@ private fun MainNav(repo: Repo, ready: AuthState.Ready, tv: Boolean) {
                 }
                 Spacer(Modifier.weight(1f))
             }
-            if (visible) host(Modifier.weight(1f).fillMaxHeight()) else Spacer(Modifier.weight(1f).fillMaxHeight())
+            // Car: keep content off the curved right edge of the screen (it hid the top-bar buttons).
+            val edge = if (CAR_APP) Modifier.padding(end = CAR_EDGE_INSET) else Modifier
+            if (visible) host(Modifier.weight(1f).fillMaxHeight().then(edge)) else Spacer(Modifier.weight(1f).fillMaxHeight())
         }
     } else Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),

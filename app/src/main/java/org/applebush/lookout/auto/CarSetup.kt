@@ -52,6 +52,9 @@ import org.applebush.lookout.ui.SectionHeader
 import org.applebush.lookout.ui.Panel
 import org.applebush.lookout.ui.KeyValue
 
+/** Right-side margin that keeps content clear of the car screen's curved edge. */
+val CAR_EDGE_INSET = 80.dp
+
 /**
  * First-run screen: join this car to the tailnet. Shown until [Tunnel.joined] is true.
  * Same flow as PlexAuto: scan a QR code with your phone and approve with a tailnet admin account,
