@@ -3,6 +3,7 @@ package org.applebush.lookout.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -64,9 +65,14 @@ fun LoginScreen(repo: Repo, state: AuthState.SignedOut) {
         }
     }
 
+    // Surface: light-on-dark text colour (the title was black on black without it).
+    // Car: wider side margins and a max width keep it clear of the screen's curved edge.
+    androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
     Column(
         Modifier.fillMaxSize().systemBarsPadding().imePadding()
-            .verticalScroll(rememberScrollState()).padding(24.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = if (CAR_APP) 64.dp else 24.dp, vertical = 24.dp)
+            .then(if (CAR_APP) Modifier.widthIn(max = 760.dp) else Modifier),
     ) {
         Text("Lookout", style = MaterialTheme.typography.displaySmall)
         Text("Connect to your Frigate server", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -147,5 +153,6 @@ fun LoginScreen(repo: Repo, state: AuthState.SignedOut) {
         if (!CAR_APP) TextButton(onClick = { submit(false) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text("Connect without login (port 5000, LAN only)")
         }
+    }
     }
 }
