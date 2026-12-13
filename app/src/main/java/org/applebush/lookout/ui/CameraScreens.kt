@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -128,11 +129,15 @@ fun CamerasScreen(
         // Car: pick the column count that fits every camera on screen at once (no scrolling).
         BoxWithConstraints(Modifier.fillMaxSize().padding(pad)) {
         val tiles = (cams?.size ?: 0) + (viewOnly.data?.size ?: 0)
-        val columns = if (CAR_APP) carColumns(tiles, maxWidth, maxHeight) else if (twoColumns) 2 else 1
+        val car = if (CAR_APP) carGrid(tiles, maxWidth, maxHeight) else null
+        val columns = car?.columns ?: if (twoColumns) 2 else 1
         val compact = columns >= 2
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
-            modifier = Modifier.fillMaxSize(),
+            // Car: exactly as wide as the chosen tiles need, centred, so the grid fills the screen.
+            modifier = if (car != null) {
+                Modifier.width(car.tileWidth * columns + 12.dp * (columns - 1)).fillMaxHeight().align(Alignment.TopCenter)
+            } else Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -323,14 +328,21 @@ fun LiveScreen(
     }
 }
 
-/** Car: fewest columns (biggest tiles) that fit [n] 16:9 camera tiles in [w] × [h] without scrolling. */
-private fun carColumns(n: Int, w: Dp, h: Dp, gap: Dp = 12.dp): Int {
-    if (n <= 1) return 1
-    for (c in 1..6) {
+private class CarGrid(val columns: Int, val tileWidth: Dp)
+
+/**
+ * Car: the column count that gives the biggest 16:9 tiles while fitting all [n] cameras in
+ * [w] × [h] without scrolling. Tiles are limited by width or by height, whichever is tighter.
+ */
+private fun carGrid(n: Int, w: Dp, h: Dp, gap: Dp = 12.dp): CarGrid {
+    if (n <= 1) return CarGrid(1, minOf(w, h * (16f / 9f)))
+    var best = CarGrid(1, 0.dp)
+    for (c in 1..minOf(n, 8)) {
         val rows = (n + c - 1) / c
-        val tileW = (w - gap * (c - 1)) / c
-        val tileH = tileW * (9f / 16f)
-        if (tileH * rows + gap * (rows - 1) <= h) return c
+        val byWidth = (w - gap * (c - 1)) / c
+        val byHeight = (h - gap * (rows - 1)) / rows * (16f / 9f)
+        val tile = minOf(byWidth, byHeight)
+        if (tile > best.tileWidth) best = CarGrid(c, tile)
     }
-    return 6 // still too many: smallest tiles, and the grid scrolls
+    return best
 }
